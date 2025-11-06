@@ -396,7 +396,7 @@ This creates 5 subtask issues automatically.
 
 ## Repository Purpose
 
-This repository is a **Claude Code Skills factory** - a collection of example skills that demonstrate how to create specialized capabilities for Claude Code. Skills are folders with instructions and resources that Claude loads when relevant to the user's task.
+This repository is a **Claude Code Skills factory** - a collection of example skills and powerful generation templates that demonstrate how to create specialized capabilities for Claude Code. Skills are folders with instructions and resources that Claude loads when relevant to the user's task.
 
 **Key Point**: This is NOT a development project itself. It's a reference repository that users can customize and extend for their own projects. Focus on helping users understand, adapt, and create their own skills based on these examples.
 
@@ -404,28 +404,226 @@ This repository is a **Claude Code Skills factory** - a collection of example sk
 
 ```
 claude-code-skills-factory/
-├── claude-skills-instructions.md    # Full documentation from Anthropic blog post
-├── claude-skills-examples/          # Example skills with implementation
-│   ├── analyzing_financial_statements.md  # Skill: Financial ratio analysis
-│   ├── calculate_ratios.py                # Implementation for ratios
-│   ├── interpret_ratios.py                # Ratio interpretation logic
-│   ├── creating-financial-models.md       # Skill: DCF & financial modeling
-│   ├── dcf_model.py                       # DCF valuation engine
-│   ├── sensitivity_analysis.py            # Sensitivity testing framework
-│   ├── brand_guidelines.md                # Skill: Corporate branding
-│   └── apply_brand.py                     # Brand application module
+├── README.md                            # Main documentation (comprehensive guide)
+├── CLAUDE.md                            # This file - repository guidance
+├── CONTRIBUTING.md                      # Contribution guidelines
+├── SECURITY.md                          # Security policies
+├── CHANGELOG.md                         # Version history
+├── PROJECT_STATUS.md                    # Current project status
+├── GISTS.md                             # Public gists for SEO/AEO
+├── .archive/                            # Archived/deprecated content
+│   └── claude-skills-examples/          # Original example skills (DEPRECATED)
 ├── documentation/
-│   └── templates/
-│       ├── SKILLS_FACTORY_PROMPT.md    # Template for generating Claude Skills
-│       └── AGENTS_FACTORY_PROMPT.md    # Template for generating Claude Code agents
-└── generated-skills/                   # Production-ready generated skills
-    ├── aws-solution-architect/         # AWS architecture and IaC
-    ├── content-trend-researcher/       # Content research and trend analysis
-    ├── ms365-tenant-manager/           # Microsoft 365 administration
-    ├── psychology-advisor/             # Mental wellness and CBT techniques
-    ├── agent-factory/                  # Claude Code agent generation system
-    └── prompt-factory/                 # World-class prompt generation (69 presets)
+│   ├── foundation/                      # Core architecture docs
+│   │   ├── architecture.md              # System architecture
+│   │   ├── mission.md                   # Project mission
+│   │   └── roadmap.md                   # Development roadmap
+│   ├── operations/                      # Operational docs
+│   ├── templates/                       # Factory templates (CRITICAL)
+│   │   ├── SKILLS_FACTORY_PROMPT.md     # Generate multi-file Skills
+│   │   ├── AGENTS_FACTORY_PROMPT.md     # Generate single-file Agents
+│   │   └── PROMPTS_FACTORY_PROMPT.md    # Generate domain-specific prompt builders
+│   └── wiki/                            # Wiki documentation source
+├── generated-skills/                    # Production-ready generated skills
+│   ├── aws-solution-architect/          # AWS architecture and IaC (53 KB)
+│   ├── content-trend-researcher/        # Content research (35 KB)
+│   ├── ms365-tenant-manager/            # Microsoft 365 admin (40 KB)
+│   ├── agent-factory/                   # Agent generation (12 KB)
+│   └── prompt-factory/                  # Prompt generation (427 KB, 69 presets)
+├── generated-prompts/                   # Example generated prompts
+└── generated-skills-test/               # Test workspace for skill generation
+    └── social-media-analyzer/           # Test skill
 ```
+
+## Development Commands & Workflows
+
+### Repository Type: Template & Reference
+
+**IMPORTANT**: This repository is NOT a traditional software project with build/test commands. It's a **template repository** for generating Claude Skills, Agents, and Prompts.
+
+### Common Tasks
+
+#### 1. Generate a New Skill
+```bash
+# Open the Skills Factory template
+open documentation/templates/SKILLS_FACTORY_PROMPT.md
+
+# Or use command line
+cat documentation/templates/SKILLS_FACTORY_PROMPT.md
+
+# Fill in your requirements at the bottom and paste entire prompt into Claude
+```
+
+#### 2. Generate a New Agent
+```bash
+# Open the Agents Factory template
+open documentation/templates/AGENTS_FACTORY_PROMPT.md
+
+# Fill in requirements and paste into Claude
+```
+
+#### 3. Generate a Production Prompt
+```bash
+# Use the Prompt Factory skill (install first)
+cp -r generated-skills/prompt-factory ~/.claude/skills/
+
+# Then in Claude: "I need a prompt for a Senior Full-Stack Engineer"
+```
+
+#### 4. Test Generated Skills
+
+**Skills use Python standard library only** - no dependencies required for most skills.
+
+```bash
+# Test a Python file from a skill
+cd generated-skills/aws-solution-architect/
+python3 architecture_designer.py
+
+# Or use Python's interactive mode
+python3 -i architecture_designer.py
+>>> designer = ArchitectureDesigner(...)
+>>> designer.design_serverless_api(...)
+```
+
+#### 5. Validate YAML Frontmatter
+
+```bash
+# Check YAML frontmatter in SKILL.md files
+python3 -c "
+import yaml
+with open('generated-skills/aws-solution-architect/SKILL.md') as f:
+    content = f.read()
+    if content.startswith('---'):
+        yaml_end = content.find('---', 3)
+        yaml_content = content[3:yaml_end]
+        data = yaml.safe_load(yaml_content)
+        print(f'Valid YAML: name={data[\"name\"]}, description={data[\"description\"]}')
+"
+
+# Install yamllint for stricter validation (optional)
+pip install yamllint
+yamllint .github/workflows/*.yml
+```
+
+#### 6. Use @claude in GitHub Issues/PRs
+
+The repository has GitHub Actions integration for Claude Code:
+
+**Trigger Claude on Issues**:
+```markdown
+@claude Please analyze this bug and suggest a fix
+```
+
+**Trigger Claude on Pull Requests**:
+```markdown
+@claude Review this PR and check for any issues
+```
+
+**Allowed commands** (configured in `.github/workflows/claude.yml`):
+- `gh issue *` - GitHub issue operations
+- `gh pr *` - GitHub pull request operations
+- `gh search *` - GitHub search operations
+
+**Permissions**: Only OWNER, MEMBER, or COLLABORATOR can trigger @claude
+
+#### 7. Working with Git
+
+```bash
+# Standard git workflow
+git checkout -b claude/feature-name-SESSION_ID
+
+# Make changes, then commit
+git add .
+git commit -m "feat: Add new skill for X"
+
+# Push to remote (must use -u flag)
+git push -u origin claude/feature-name-SESSION_ID
+
+# Create PR (using gh CLI)
+gh pr create --title "Add new skill" --body "Description here"
+```
+
+**Branch naming convention**: Must start with `claude/` and end with session ID to avoid 403 errors on push.
+
+### Python Development Standards
+
+**All Python files follow these conventions:**
+
+```python
+# 1. Type hints for all functions
+from typing import Dict, List, Optional, Any
+
+def calculate_metrics(data: Dict[str, Any]) -> Dict[str, float]:
+    """Calculate metrics from input data.
+
+    Args:
+        data: Input data dictionary
+
+    Returns:
+        Dictionary of calculated metrics
+    """
+    pass
+
+# 2. Safe operations (avoid division by zero)
+def safe_divide(numerator: float, denominator: float, default: float = 0.0) -> float:
+    """Safely divide two numbers, returning default if denominator is zero."""
+    if denominator == 0:
+        return default
+    return numerator / denominator
+
+# 3. Class-based structure for stateful operations
+class SkillProcessor:
+    """Main processor for skill functionality."""
+
+    def __init__(self, config: Dict[str, Any]):
+        self.config = config
+
+    def process(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Process input data and return results."""
+        pass
+```
+
+### Dependencies
+
+**Most skills have ZERO external dependencies** - they use Python standard library only.
+
+**Example** (from `generated-skills/prompt-factory/requirements.txt`):
+```txt
+# Prompt Factory - Python Dependencies
+# This skill uses only Python standard library modules.
+# No third-party packages required.
+# Python version: 3.8+
+```
+
+**If a skill needs dependencies**, they're documented in the skill's folder as `requirements.txt`.
+
+### File Naming Conventions
+
+- **Skill folders**: `skill-name/` (kebab-case)
+- **YAML name field**: `name: skill-name` (kebab-case, MUST match folder)
+- **Python files**: `calculate_metrics.py` (snake_case - Python standard)
+- **Markdown files**: `SKILL.md`, `HOW_TO_USE.md` (SCREAMING_SNAKE for main files)
+- **ZIP files**: `skill-name.zip` (kebab-case)
+
+### GitHub Workflows Reference
+
+The repository uses 11 GitHub Actions workflows:
+
+| Workflow | File | Purpose |
+|----------|------|---------|
+| **Claude Bot** | `claude.yml` | @claude integration for issues/PRs |
+| **Smart Sync** | `smart-sync.yml` | Bidirectional issue/project board sync |
+| **Plan Validator** | `plan-validator.yml` | Validates plan task count (5-10 max) |
+| **Plan → Tasks** | `plan-to-tasks.yml` | Creates task issues from plans |
+| **Task → Subtasks** | `task-to-subtasks.yml` | Creates subtask issues from tasks |
+| **Plan Auto-Close** | `plan-auto-close.yml` | Auto-closes completed plans |
+| **Hierarchy Dashboard** | `hierarchy-dashboard.yml` | Generates HIERARCHY.md tree |
+| **Workflow Health** | `workflow-health.yml` | Monitors system health & rate limits |
+| **Issue Triage** | `issue-triage.yml` | Auto-triages and labels issues |
+| **PR/Issue Auto-Close** | `pr-issue-auto-close.yml` | Auto-closes related issues on PR merge |
+| **Code Review** | `claude-code-review.yml` | Automated code review on PRs |
+
+**View workflow runs**: `gh run list` or visit the Actions tab on GitHub
 
 ## Skill Architecture
 
@@ -445,73 +643,50 @@ Each skill follows a standard pattern:
 - **Safe operations**: Error handling (e.g., `safe_divide` to avoid division by zero)
 - **Modular design**: Separate concerns (calculate vs interpret, model vs analyze)
 
-## Example Skills Included
+## Production-Ready Skills
 
-### 1. Analyzing Financial Statements
-- **Files**: `analyzing_financial_statements.md`, `calculate_ratios.py`, `interpret_ratios.py`
-- **Purpose**: Calculate and interpret financial ratios (profitability, liquidity, leverage, efficiency, valuation)
-- **Key Class**: `FinancialRatioCalculator` - accepts financial statement data, calculates all major ratios
-- **Pattern**: Calculation engine + interpretation layer
+The `generated-skills/` folder contains complete, production-ready skills created using the Skills Factory Prompt. These are the primary reference implementations:
 
-### 2. Creating Financial Models
-- **Files**: `creating-financial-models.md`, `dcf_model.py`, `sensitivity_analysis.py`
-- **Purpose**: DCF valuation, Monte Carlo simulation, sensitivity analysis, scenario planning
-- **Key Class**: `DCFModel` - builds complete discounted cash flow models
-- **Pattern**: Historical data → projections → valuation with multiple analysis methods
-
-### 3. Applying Brand Guidelines
-- **Files**: `brand_guidelines.md`, `apply_brand.py`
-- **Purpose**: Apply consistent corporate branding to documents (colors, fonts, layouts)
-- **Key Class**: `BrandFormatter` - applies Acme Corporation brand standards
-- **Pattern**: Brand definition (colors, fonts, layouts) + application logic
-
-## Generated Skills (Production-Ready)
-
-The `generated-skills/` folder contains complete, production-ready skills created using the Skills Factory Prompt:
-
-### 4. AWS Solution Architect
+### 1. AWS Solution Architect
 - **Files**: `SKILL.md`, `architecture_designer.py`, `cost_optimizer.py`, `serverless_stack.py`
 - **Purpose**: Expert AWS architecture design for startups - serverless, scalable, cost-effective infrastructure
 - **Key Classes**: `ArchitectureDesigner`, `CostOptimizer`, `ServerlessStackBuilder`
 - **Pattern**: Architecture design → IaC templates → cost optimization
 
-### 5. Content Trend Researcher
-- **Files**: `SKILL.md`, `trend_analyzer.py`, `intent_analyzer.py`, `platform_insights.py`, `outline_generator.py`
-- **Purpose**: Multi-platform trend analysis and data-driven content outline generation
-- **Key Classes**: `TrendAnalyzer`, `IntentAnalyzer`, `PlatformInsights`, `OutlineGenerator`
-- **Pattern**: Trend analysis → intent analysis → content gap discovery → outline generation
-
-### 6. Microsoft 365 Tenant Manager
-- **Files**: `SKILL.md`, `tenant_setup.py`, `user_management.py`, `powershell_generator.py`
-- **Purpose**: Comprehensive M365 tenant administration and PowerShell automation
-- **Key Classes**: `TenantManager`, `UserLifecycle`, `PowerShellScriptGenerator`
-- **Pattern**: Configuration requirements → PowerShell scripts → validation checklists
-
-### 7. Psychology Advisor
-- **Files**: `SKILL.md`, `cbt_techniques.py`, `mindfulness_tools.py`, `stress_assessment.py`
-- **Purpose**: Evidence-based psychological advisory with CBT techniques, mindfulness exercises, and stress management
-- **Key Classes**: `CBTTechniques`, `MindfulnessTools`, `StressAssessment`
-- **Pattern**: Cognitive distortion detection → thought reframing → coping strategies → practice plans
-
-### 8. Content Trend Researcher
+### 2. Content Trend Researcher
 - **Files**: `SKILL.md`, `trend_analyzer.py`, `intent_analyzer.py`, `platform_insights.py`, `outline_generator.py`
 - **Purpose**: Multi-platform trend analysis (Google, Reddit, YouTube, Medium, LinkedIn, X, etc.) and data-driven article outline generation
 - **Key Classes**: `TrendAnalyzer`, `IntentAnalyzer`, `PlatformInsights`, `OutlineGenerator`
 - **Pattern**: Platform trend analysis → user intent analysis → content gaps → SEO-optimized outlines
 
-### 9. Agent Factory
+### 3. Microsoft 365 Tenant Manager
+- **Files**: `SKILL.md`, `tenant_setup.py`, `user_management.py`, `powershell_generator.py`
+- **Purpose**: Comprehensive M365 tenant administration and PowerShell automation
+- **Key Classes**: `TenantManager`, `UserLifecycle`, `PowerShellScriptGenerator`
+- **Pattern**: Configuration requirements → PowerShell scripts → validation checklists
+
+### 4. Agent Factory
 - **Files**: `SKILL.md`, `agent_generator.py`
 - **Purpose**: Generate custom Claude Code agents/sub-agents with enhanced YAML frontmatter, tool patterns, and MCP integration
 - **Key Classes**: `AgentGenerator`
 - **Pattern**: Agent requirements → YAML validation → agent .md file generation
 - **Template**: Uses `documentation/templates/AGENTS_FACTORY_PROMPT.md` for generation
 
-### 10. Prompt Suite
+### 5. Prompt Factory
 - **Files**: `SKILL.md`, `generate_prompt.py`, `validator.py`, `optimizer.py`, `batch_generator.py`
 - **Purpose**: World-class prompt powerhouse generating production-ready mega-prompts for any role, industry, and task through intelligent question flow
 - **Key Classes**: `PromptGenerator`, `PromptValidator`, `PromptOptimizer`, `BatchPromptGenerator`
 - **Pattern**: 7-question flow → preset selection (69 presets, 15 domains) → quality validation → multi-format output (XML/Claude/ChatGPT/Gemini)
 - **Coverage**: 69 comprehensive presets across Technical, Business, Legal, Finance, HR, Design, Customer, Executive, Manufacturing, R&D, Regulatory, Specialized-Technical, Research, Creative-Media domains
+
+### Archived Example Skills
+
+The original example skills have been moved to `.archive/claude-skills-examples/`:
+- **Analyzing Financial Statements** - Financial ratio calculation and interpretation
+- **Creating Financial Models** - DCF valuation and sensitivity analysis
+- **Applying Brand Guidelines** - Corporate branding application
+
+These are kept for historical reference but are **DEPRECATED**. Use the production-ready skills in `generated-skills/` instead.
 
 ## Common Development Patterns
 
@@ -617,8 +792,138 @@ Users can install these skills and agents:
 - **Claude Code Personal**: Copy .md file to `~/.claude/agents/`
 - **CLI**: Use `--agents` flag for session-specific agents
 
+## High-Level Architecture
+
+### Three-Tier Factory System
+
+This repository implements a **three-tier factory system** for generating AI capabilities:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    1. Skills Factory                         │
+│  ┌────────────────────────────────────────────────────┐    │
+│  │  Input: Business requirements, use cases            │    │
+│  │  Output: Multi-file skill packages                  │    │
+│  │  Location: generated-skills/                        │    │
+│  │  Format: SKILL.md + Python files + samples + ZIP    │    │
+│  └────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│                    2. Agents Factory                         │
+│  ┌────────────────────────────────────────────────────┐    │
+│  │  Input: Agent role, tools, expertise level          │    │
+│  │  Output: Single-file agent specifications           │    │
+│  │  Location: .claude/agents/                          │    │
+│  │  Format: .md file with YAML frontmatter             │    │
+│  └────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│                    3. Prompts Factory                        │
+│  ┌────────────────────────────────────────────────────┐    │
+│  │  Input: Role, industry, task complexity             │    │
+│  │  Output: Production mega-prompts (XML/Claude/etc)   │    │
+│  │  Location: generated-prompts/                       │    │
+│  │  Format: Multi-format prompt files                  │    │
+│  └────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Component Interaction
+
+```
+User Request
+    │
+    ├─→ Need multi-file capability? → Use SKILLS_FACTORY_PROMPT.md
+    │                                   → Generate skill folder
+    │                                   → Install to ~/.claude/skills/
+    │
+    ├─→ Need specialized agent? → Use AGENTS_FACTORY_PROMPT.md
+    │                             → Generate agent .md file
+    │                             → Install to .claude/agents/
+    │
+    └─→ Need production prompt? → Use Prompt Factory skill
+                                  → Generate mega-prompt
+                                  → Copy to Claude/ChatGPT/Gemini
+```
+
+### GitHub Automation Hierarchy
+
+The repository uses a sophisticated automation system:
+
+1. **Plan Validation** → Ensures plans have 5-10 tasks (prevents rate limit issues)
+2. **Plan-to-Tasks** → Creates individual task issues from plan checklists
+3. **Task-to-Subtasks** → Creates subtask issues when `needs-subtasks` label added
+4. **Smart Sync** → Bidirectional sync between issues and project board (10s debounce, circuit breaker)
+5. **Plan Auto-Close** → Automatically closes plans when all tasks completed
+6. **Hierarchy Dashboard** → Generates visual tree of all plans/tasks/subtasks
+7. **Workflow Health** → Monitors rate limits and workflow success rates
+8. **Claude Bot** → Responds to @claude mentions in issues/PRs
+
+**Rate Limit Protection**: Smart debouncing, circuit breakers, and 5-10 task limits prevent API exhaustion.
+
+### Data Flow Architecture
+
+**Skill Generation Flow**:
+```
+User fills template → Claude processes → Generates SKILL.md + Python files
+→ Creates samples → Packages as ZIP → User installs to ~/.claude/skills/
+→ Claude auto-discovers based on task matching
+```
+
+**Agent Generation Flow**:
+```
+User specifies requirements → YAML frontmatter generated → Agent .md created
+→ User installs to .claude/agents/ → Claude auto-invokes when description matches
+```
+
+**Prompt Generation Flow**:
+```
+User requests role → 7-question flow → Preset selection (69 presets)
+→ Template synthesis → Quality validation → Multi-format output
+→ User copies to LLM of choice
+```
+
+### Security Architecture
+
+**Four-Layer Security Model**:
+1. **Access Control** - GitHub permissions, API key management
+2. **Code Security** - No eval/exec, safe operations, type checking
+3. **Runtime Security** - Sandboxed execution, resource limits, tool restrictions
+4. **Data Security** - No sensitive data in templates, encryption at rest
+
+### Key Architectural Principles
+
+1. **Simplicity First** - Keep architecture as simple as possible
+2. **Modularity** - Loosely coupled, independently deployable components
+3. **Extensibility** - Easy to add new templates and patterns
+4. **Reliability** - Fault-tolerant with graceful degradation
+5. **Performance** - Optimized for developer experience and generation speed
+
+**For detailed architecture**, see [documentation/foundation/architecture.md](documentation/foundation/architecture.md)
+
 ## References
 
-- Full documentation: [claude-skills-instructions.md](claude-skills-instructions.md)
-- Anthropic Skills docs: https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview
-- Skills marketplace: https://github.com/anthropics/skills
+- **Repository Documentation**:
+  - [README.md](README.md) - Comprehensive overview and quick start
+  - [CONTRIBUTING.md](CONTRIBUTING.md) - Contribution guidelines
+  - [SECURITY.md](SECURITY.md) - Security policies and best practices
+  - [CHANGELOG.md](CHANGELOG.md) - Version history
+  - [PROJECT_STATUS.md](PROJECT_STATUS.md) - Current status
+  - [GISTS.md](GISTS.md) - Public gists for SEO/AEO
+
+- **Architecture & Foundation**:
+  - [documentation/foundation/architecture.md](documentation/foundation/architecture.md) - Complete system architecture
+  - [documentation/foundation/mission.md](documentation/foundation/mission.md) - Project mission
+  - [documentation/foundation/roadmap.md](documentation/foundation/roadmap.md) - Development roadmap
+
+- **Templates**:
+  - [documentation/templates/SKILLS_FACTORY_PROMPT.md](documentation/templates/SKILLS_FACTORY_PROMPT.md) - Skills generation
+  - [documentation/templates/AGENTS_FACTORY_PROMPT.md](documentation/templates/AGENTS_FACTORY_PROMPT.md) - Agents generation
+  - [documentation/templates/PROMPTS_FACTORY_PROMPT.md](documentation/templates/PROMPTS_FACTORY_PROMPT.md) - Prompts generation
+
+- **External Resources**:
+  - Anthropic Skills docs: https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview
+  - Anthropic Agents docs: https://docs.claude.com/en/docs/claude-code/agents
+  - Skills marketplace: https://github.com/anthropics/skills
